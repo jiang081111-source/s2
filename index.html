@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>晴緒氣象站</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =========================================================================
+         【★★★ 專題素材集中更換區：背景影片、LOGO、音樂、音效、4個天氣與角色圖片 ★★★】
+         所有的圖片、影片與音樂路徑都集中擺在這裡！直接修改下方引號內的檔名即可更換：
+    ========================================================================== -->
+
+    <!-- 【1. 更換網頁背景 MP4 影片】修改下方 src 的影片路徑 -->
+    <video id="bg-video" class="bg-video-layer" autoplay loop muted playsinline preload="auto">
+        <source src="images/bg-weather.mp4" type="video/mp4">
+    </video>
+
+    <!-- 【2. 更換專題 LOGO（頂部導航 / 進站彈窗獨立）與 4 位角色圖片】 -->
+    <div id="custom-media-config"
+         data-logo-src="images/logo.png"
+         data-modal-logo-src="images/logo-modal.png"
+
+         data-icon-snow="images/icon-snow.png"
+         data-char-snow="images/char-snow.png"
+
+         data-icon-cloudy="images/icon-cloudy.png"
+         data-char-cloudy="images/char-cloudy.png"
+
+         data-icon-sunny="images/icon-sunny.png"
+         data-char-sunny="images/char-sunny.png"
+
+         data-icon-storm="images/icon-storm.png"
+         data-char-storm="images/char-storm.png"
+         hidden>
+    </div>
+
+    <!-- 【3. 更換按鍵點擊音效】修改 src="media/click.mp3" -->
+    <audio id="click-sfx" preload="auto">
+        <source src="media/click.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 【4. 更換網頁背景音樂（位於 images 資料夾，預設循環播放）】 -->
+    <audio id="bgm-audio" src="images/bgm.mp3" autoplay loop preload="auto"></audio>
+
+    <!-- =========================================================================
+         【★★★ 專題素材集中更換區結束，以下為網頁版面結構 ★★★】
+    ========================================================================== -->
+
+    <div class="bg-tint-layer"></div>
+
+    <!-- 使用前先輸入暱稱彈窗（使用獨立的 modal-logo，不套圓形框架） -->
+    <div id="nickname-modal" class="nickname-modal-overlay">
+        <div class="nickname-modal-box">
+            <img src="images/logo-modal.png" alt="進站Logo" class="modal-logo js-modal-logo" onerror="this.src='https://placehold.co/240x120/2563eb/ffffff?text=LOGO'">
+            <span class="nav-badge">歡迎來到晴緒氣象站</span>
+            <h2>開始使用前，請先輸入你的暱稱</h2>
+            <p>輸入後即可查看即時天氣、切換縣市，並在留言板直接顯示你的暱稱喔！</p>
+            <form id="welcome-nickname-form" class="modal-form">
+                <input type="text" id="welcome-nickname-input" class="frame-input" placeholder="請輸入你的暱稱（例：中壢小晴）" required maxlength="16" autocomplete="off">
+                <button type="submit" class="frame-btn primary-btn modal-submit-btn">進入晴緒氣象站 →</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 【當日 24 小時逐時預報詳情彈窗】 -->
+    <div id="hourly-modal" class="nickname-modal-overlay hidden">
+        <div class="hourly-modal-box">
+            <div class="hourly-modal-head">
+                <div>
+                    <span class="frame-tag">24 小時逐時氣象</span>
+                    <h2 id="hourly-modal-title">今日逐時預報</h2>
+                </div>
+                <button type="button" id="close-hourly-modal-btn" class="frame-btn">✕ 關閉</button>
+            </div>
+
+            <div class="hourly-highlights">
+                <div class="highlight-card rain-highlight">
+                    <div class="highlight-label">☔ 降雨時段與機率重點</div>
+                    <div class="highlight-value" id="hourly-rain-summary">分析中...</div>
+                </div>
+                <div class="highlight-card temp-highlight">
+                    <div class="highlight-label">🌡️ 當日溫度變化趨勢</div>
+                    <div class="highlight-value" id="hourly-temp-summary">分析中...</div>
+                </div>
+            </div>
+
+            <div class="hourly-list-wrap" id="hourly-list-container"></div>
+        </div>
+    </div>
+
+    <!-- 頂部上行導航外框 -->
+    <header class="top-nav-box">
+        <div class="nav-top-row">
+            <div class="brand-group">
+                <img src="images/logo.png" alt="專題Logo" class="brand-logo js-brand-logo" onerror="this.src='https://placehold.co/120x120/2563eb/ffffff?text=LOGO'">
+                <div>
+                    <span class="nav-badge">桃園市即時天氣</span>
+                    <h1 class="brand-title">晴緒氣象站</h1>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <div class="user-badge-box">
+                    <span>👤 <strong id="current-user-display">訪客</strong></span>
+                    <button type="button" id="change-nickname-btn" class="mini-frame-btn">更換</button>
+                </div>
+                <button type="button" id="sound-toggle-btn" class="frame-btn active">🔊 按鍵音效：開</button>
+                <button type="button" id="bgm-btn" class="frame-btn active">🎵 背景音樂：開</button>
+            </div>
+        </div>
+
+        <nav class="tab-bar" aria-label="主要服務導航">
+            <button type="button" class="nav-tab active" data-target="section-today">
+                ☀️ 今日天氣
+            </button>
+            <button type="button" class="nav-tab" data-target="section-cities">
+                🏙️ 其他城市查詢
+            </button>
+            <button type="button" class="nav-tab" data-target="section-board">
+                📢 留言板
+            </button>
+        </nav>
+    </header>
+
+    <main class="page-wrap">
+
+        <!-- 【外框 1：今日天氣】 -->
+        <section id="section-today" class="content-frame active-section">
+            <div class="frame-header">
+                <div>
+                    <span class="frame-tag">今日天氣</span>
+                    <h2 id="today-city-heading">桃園市即時與前後天氣預報</h2>
+                </div>
+                <div class="frame-controls">
+                    <label for="today-date-select">📅 日期：</label>
+                    <select id="today-date-select" class="frame-select"></select>
+                </div>
+            </div>
+
+            <div class="today-grid">
+                <div class="today-left">
+                    <div class="weather-summary-box clickable-summary" id="open-hourly-card" title="點擊查看當日每小時降雨與溫度變化">
+                        <img id="main-weather-icon" src="images/icon-sunny.png" alt="天氣圖標" class="main-weather-icon">
+                        <div class="weather-summary-info">
+                            <div class="main-temp" id="main-temp">--°C</div>
+                            <div class="main-status" id="main-status">讀取桃園市天氣中...</div>
+                            <div class="main-meta" id="main-meta">降雨機率 --%｜最高 --° / 最低 --°</div>
+                            <button type="button" id="open-hourly-btn" class="hourly-trigger-btn">
+                                🕒 點看當日逐時預報（幾點降雨／溫度變化）→
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="inner-box reminder-box">
+                        <h3>🎒 出門提醒</h3>
+                        <p id="reminder-text">正在分析今日天氣與出門建議...</p>
+                    </div>
+
+                    <div class="inner-box trivia-box">
+                        <div class="inner-box-head">
+                            <h3>💡 天氣冷知識 <span class="trivia-counter" id="trivia-counter">(1 / 15)</span></h3>
+                            <button type="button" id="trivia-next-btn" class="mini-frame-btn">換一則 ↻</button>
+                        </div>
+                        <p id="trivia-text">正在載入天氣冷知識...</p>
+                    </div>
+                </div>
+
+                <div class="today-right">
+                    <div class="character-frame">
+                        <div class="character-top-meta">
+                            <span class="character-badge" id="character-role-badge">晴緒精靈</span>
+                            <h3 class="character-name" id="character-name">晴天</h3>
+                        </div>
+                        <img id="character-img" src="images/char-sunny.png" alt="天氣角色圖片" class="character-img">
+                        <p class="character-bubble" id="character-bubble">今天也一起留意天氣變化喔！</p>
+                        <div class="character-bio-box">
+                            <div class="character-bio-title">📖 角色介紹</div>
+                            <p class="character-bio-text" id="character-bio">正在載入角色介紹...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sub-section-box">
+                <h3 class="sub-heading">🗓️ 前後與多日預報（點選任一天可切換上方詳情、對應角色與該日留言）</h3>
+                <div class="days-row" id="days-list"></div>
+            </div>
+        </section>
+
+        <!-- 【外框 2：其他城市查詢】 -->
+        <section id="section-cities" class="content-frame">
+            <div class="frame-header">
+                <div>
+                    <span class="frame-tag">服務 02｜其他城市查詢</span>
+                    <h2>查詢其他台灣縣市天氣預報</h2>
+                </div>
+                <div class="frame-controls">
+                    <label for="city-picker">📍 選擇縣市：</label>
+                    <select id="city-picker" class="frame-select">
+                        <option value="24.9936,121.3010" selected>桃園市</option>
+                        <option value="25.0330,121.5654">台北市</option>
+                        <option value="25.0169,121.4628">新北市</option>
+                        <option value="25.1276,121.7392">基隆市</option>
+                        <option value="24.8138,120.9675">新竹市</option>
+                        <option value="24.8387,121.0177">新竹縣</option>
+                        <option value="24.5602,120.8214">苗栗縣</option>
+                        <option value="24.1477,120.6736">台中市</option>
+                        <option value="24.0518,120.5161">彰化縣</option>
+                        <option value="23.9609,120.9719">南投縣</option>
+                        <option value="23.7092,120.4313">雲林縣</option>
+                        <option value="23.4801,120.4491">嘉義市</option>
+                        <option value="23.4518,120.2555">嘉義縣</option>
+                        <option value="22.9997,120.2270">台南市</option>
+                        <option value="22.6273,120.3014">高雄市</option>
+                        <option value="22.6762,120.4929">屏東縣</option>
+                        <option value="24.7021,121.7378">宜蘭縣</option>
+                        <option value="23.9872,121.6016">花蓮縣</option>
+                        <option value="22.7583,121.1444">台東縣</option>
+                        <option value="23.5711,119.5793">澎湖縣</option>
+                        <option value="24.4367,118.3186">金門縣</option>
+                        <option value="26.1505,119.9499">連江縣</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="quick-cities-box">
+                <span class="quick-label">快速切換：</span>
+                <div class="quick-city-buttons" id="quick-city-buttons"></div>
+            </div>
+
+            <div class="city-result-box" id="city-detail-box">
+                <div class="city-result-top">
+                    <div>
+                        <h3 id="city-tab-title">桃園市</h3>
+                        <p id="city-tab-summary">正在載入該縣市天氣...</p>
+                    </div>
+                    <button type="button" id="go-today-btn" class="frame-btn primary-btn">
+                        回到「今日天氣」查看詳情 →
+                    </button>
+                </div>
+                <div class="days-row" id="city-days-list"></div>
+            </div>
+        </section>
+
+        <!-- 【外框 3：留言板】 -->
+        <section id="section-board" class="content-frame">
+            <div class="frame-header">
+                <div>
+                    <span class="frame-tag">留言板</span>
+                    <h2><span id="board-city-label">桃園市</span>｜<span id="board-date-label">今日</span> 民眾注意事項留言區</h2>
+                </div>
+                <span class="db-pill" id="db-status-text">🟡 本地儲存（可接後端資料庫）</span>
+            </div>
+
+            <p class="frame-desc">
+                若發現某處有大量積水、路面濕滑、強風或高溫提醒，請留言讓經過的民眾注意安全。
+            </p>
+
+            <form id="board-form" class="board-form">
+                <div class="form-row-two">
+                    <input type="text" id="board-author" class="frame-input" placeholder="你的暱稱（自動帶入）" required maxlength="16">
+                    <select id="board-tag" class="frame-select">
+                        <option value="💧 大量積水">💧 大量積水</option>
+                        <option value="☂️ 雨具提醒">☂️ 雨具提醒</option>
+                        <option value="💨 強風注意">💨 強風注意</option>
+                        <option value="☀️ 防曬高溫">☀️ 防曬高溫</option>
+                        <option value="⚠️ 路況注意">⚠️ 路況注意</option>
+                    </select>
+                </div>
+                <div class="form-row-submit">
+                    <input type="text" id="board-content" class="frame-input" placeholder="輸入地點與注意事項（例：某路段有大量積水，經過請放慢速度留意安全）" required maxlength="150">
+                    <button type="submit" class="frame-btn primary-btn">送出留言</button>
+                </div>
+            </form>
+
+            <div class="board-list" id="board-list"></div>
+        </section>
+
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
